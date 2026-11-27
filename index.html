@@ -724,6 +724,11 @@ a{color:var(--acc)}
 .lowz .vlab{display:none}
 .leaflet-popup-content{font:14px/1.4 system-ui;margin:10px 12px}.leaflet-popup-content b{font-size:15px}.pp small{color:#666}
 .alert.near{background:#e8890c}
+.gl{margin:10px 0;border:1px solid var(--line);border-radius:12px;padding:8px 12px}.gl summary{cursor:pointer;min-height:32px;display:flex;align-items:center;font-weight:600}
+.gl table{width:100%;border-collapse:collapse;font-size:14px}.gl td{padding:6px 4px;border-bottom:1px solid var(--line);vertical-align:top}.gl td:first-child{white-space:nowrap;font-weight:600;color:var(--acc);padding-right:10px}
+.wl{list-style:none;margin:6px 0;padding:0}.wl li{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}.wl li span{flex:1}.wl small{color:var(--mute)}
+.verdict{border-radius:12px;padding:10px 12px;margin:6px 0 10px;font-weight:600}.v-red{background:#5b1d1f;color:#ffd5d6}.v-or{background:#5a3a10;color:#ffe0b0}.v-nu{background:#2a3631;color:#e6ece6;font-weight:500}
+.mp button{margin-top:8px;min-height:36px;border-radius:10px;border:1px solid #e5484d;background:#fff;color:#c62828;padding:0 12px;font:600 14px system-ui;cursor:pointer}
 .lbl{font-size:13px;color:var(--mute);margin-top:10px}
 </style>
 </head>
@@ -746,6 +751,7 @@ a{color:var(--acc)}
   <button class="fab" id="bGps" aria-label="Моё местоположение"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button>
   <button class="fab" id="bMark" aria-label="Метки и трек"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></button>
   <button class="fab" id="bZone" aria-label="Запретные зоны"><svg viewBox="0 0 24 24"><path d="M4 6l7-3 9 4-2 11-9 3-5-6z"/><path d="M8 9l8 6M16 9l-8 6"/></svg></button>
+  <button class="fab" id="bWhat" aria-label="Что здесь?"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4M9 9a2 2 0 1 1 2.5 1.9c-.5.2-.5.6-.5 1.1M11 14h.01"/></svg></button>
   <button class="fab" id="bGov" aria-label="GovMap: исторические карты и памятники"><svg viewBox="0 0 24 24"><path d="M3 21h18M5 21V10M19 21V10M9 21v-7h6v7M2 10l10-6 10 6"/></svg></button>
   <button class="fab" id="bDl" aria-label="Офлайн"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg></button>
 </div>
@@ -774,8 +780,37 @@ a{color:var(--acc)}
     <span><i class="lg pl"></i>античное место</span>
   </div>
   <p class="mute">Нажмите на линию или значок — откроется карточка: что это, эпоха, источник. Пунктирное кольцо вокруг значка — координаты примерные.</p>
+  <details class="gl"><summary>Словарик подписей на старых картах</summary>
+  <table><tbody>
+   <tr><td>Kh. (Khirbet)</td><td>развалины древнего поселения — почти всегда памятник, <b>нельзя</b></td></tr>
+   <tr><td>Tell, T.</td><td>холм-городище — <b>нельзя</b></td></tr>
+   <tr><td>Burj</td><td>башня (часто крестоносная) — <b>нельзя</b></td></tr>
+   <tr><td>Deir</td><td>монастырь — <b>нельзя</b></td></tr>
+   <tr><td>Qasr, Qal'at</td><td>дворец, крепость — <b>нельзя</b></td></tr>
+   <tr><td>Sh., Mq., Nabi</td><td>могила святого, святилище — <b>нельзя</b></td></tr>
+   <tr><td>Rujm</td><td>каменная груда, древний курган — осторожно</td></tr>
+   <tr><td>Mugharat, Mgh.</td><td>пещера, пещеры — осторожно</td></tr>
+   <tr><td>'Ain, 'A.</td><td>источник — рядом часто жили люди</td></tr>
+   <tr><td>Bir, Biyar</td><td>колодец, колодцы</td></tr>
+   <tr><td>Birket</td><td>водоём, цистерна</td></tr>
+   <tr><td>Kafr, Kfar</td><td>деревня</td></tr>
+   <tr><td>Wadi, W.</td><td>долина ручья, вади</td></tr>
+   <tr><td>Jebel, J.</td><td>гора</td></tr>
+   <tr><td>Ras</td><td>вершина, мыс</td></tr>
+   <tr><td>Bab</td><td>ворота, проход</td></tr>
+   <tr><td>Mazar, Maqbara</td><td>место паломничества, кладбище — <b>нельзя</b></td></tr>
+  </tbody></table>
+  <p class="mute">Линии: коричневые — высоты (цифры в метрах), синий пунктир — вади, чёрный пунктир — тропы, значки-деревца — оливы и сады. Фиолетовые надписи на иврите — израильская допечатка после 1948 года.</p>
+  </details>
   <div class="row"><a class="btn" id="govLink" href="#" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;text-decoration:none">Проверить это место в GovMap (памятники)</a></div>
   <p class="mute">GovMap работает только онлайн: его условия не разрешают офлайн-копию. Слой 246737 — «אתרי עתיקות». Открывается по центру экрана (крестик).</p>
+</section>
+
+<section class="sheet" id="sWhat" aria-label="Что здесь">
+  <h2>Что здесь? <button class="x" data-close>&times;</button></h2>
+  <div id="whatBody"></div>
+  <div class="row"><a class="btn pri" id="whatGov" href="#" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;text-decoration:none">Проверить точку в GovMap</a><button class="btn" id="whatOld">Показать старую карту 1:20 000</button></div>
+  <p class="mute">Проверяется точка под крестиком. Приложение знает только древние слои (римские дороги, крестоносцы, Pleiades) и ваши зоны. Официальные границы памятников — только в GovMap.</p>
 </section>
 
 <section class="sheet" id="sMark" aria-label="Метки">
@@ -787,6 +822,7 @@ a{color:var(--acc)}
   </div>
   <p class="mute">Долгое нажатие на карте тоже ставит метку.</p>
   <ul class="list" id="mList"></ul>
+  <div class="row"><button class="btn dan" id="mClr">Удалить все метки</button></div>
   <div class="lbl">Трек — где уже прошли</div>
   <div class="row"><button class="btn" id="tRec">Начать запись</button><button class="btn dan" id="tClr">Стереть трек</button><span class="mute" id="tInfo"></span></div>
   <div class="lbl">Резервная копия</div>
@@ -905,7 +941,7 @@ function save(){dPut('state',{st,marks,zones,track,view:[map.getCenter().lat,map
 const pin=L.divIcon({className:'',html:'<div style="width:18px;height:18px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:#f2b33d;border:2px solid #1b1b1b"></div>',iconSize:[18,18],iconAnchor:[9,18]});
 function drawMarks(){
  markG.clearLayers();
- marks.forEach((m,i)=>L.marker([m.lat,m.lng],{icon:pin}).bindPopup(`<b>${esc(m.name)}</b><br>${esc(m.date)}<br>ITM ${toITM(m.lat,m.lng).join(', ')}`).addTo(markG));
+ marks.forEach((m,i)=>L.marker([m.lat,m.lng],{icon:pin}).bindPopup(`<div class="mp"><b>${esc(m.name)}</b><br>${esc(m.date)}<br>ITM ${toITM(m.lat,m.lng).join(', ')}<br><button data-pdel="${i}">Удалить метку</button></div>`).addTo(markG));
  $('mList').innerHTML=marks.length?marks.map((m,i)=>`<li><span>${esc(m.name)}<br><small class="mute">${esc(m.date)}</small></span><button class="btn" data-go="${i}">Показать</button><button class="btn dan" data-del="${i}">✕</button></li>`).join(''):'<li class="mute">Меток пока нет</li>';
 }
 function drawZones(){
@@ -1053,6 +1089,36 @@ function nearest(p){let best=null;for(const s of sites){const d=p.distanceTo(s.l
 $('bufOn').onchange=e=>{st.buf.on=e.target.checked;drawBuf();save()};
 $('bufR').onchange=e=>{st.buf.r=+e.target.value;drawBuf();save()};
 
+/* ---------- Delete marks ---------- */
+map.on('popupopen',e=>{const b=e.popup.getElement().querySelector('[data-pdel]');if(b)b.onclick=()=>{marks.splice(+b.dataset.pdel,1);map.closePopup();drawMarks();save();toast('Метка удалена')}});
+$('mClr').onclick=()=>{if(!marks.length)return;if($('mClr').dataset.c!=='1'){$('mClr').dataset.c='1';$('mClr').textContent='Точно удалить все? Нажмите ещё раз';setTimeout(()=>{$('mClr').dataset.c='';$('mClr').textContent='Удалить все метки'},4000);return}
+ marks=[];$('mClr').dataset.c='';$('mClr').textContent='Удалить все метки';drawMarks();save();toast('Все метки удалены')};
+
+/* ---------- What is here ---------- */
+const DIRS=['С','СВ','В','ЮВ','Ю','ЮЗ','З','СЗ'];
+function bearing(a,b){const r=Math.PI/180,y=Math.sin((b.lng-a.lng)*r)*Math.cos(b.lat*r),x=Math.cos(a.lat*r)*Math.sin(b.lat*r)-Math.sin(a.lat*r)*Math.cos(b.lat*r)*Math.cos((b.lng-a.lng)*r);return DIRS[Math.round(((Math.atan2(y,x)/r+360)%360)/45)%8]}
+function segDist(p,a,b){const k=111320,cx=Math.cos(p.lat*Math.PI/180);const ax=(a[0]-p.lng)*k*cx,ay=(a[1]-p.lat)*k,bx=(b[0]-p.lng)*k*cx,by=(b[1]-p.lat)*k;const dx=bx-ax,dy=by-ay,l=dx*dx+dy*dy;let t=l?-(ax*dx+ay*dy)/l:0;t=Math.max(0,Math.min(1,t));return Math.hypot(ax+t*dx,ay+t*dy)}
+const fmtD=d=>d<1000?Math.round(d)+' м':(d/1000).toFixed(1)+' км';
+let whatItems=[];
+function whatHere(){
+ const c=map.getCenter(),[x,y]=toITM(c.lat,c.lng);
+ const zone=zones.find(z=>inPoly(c,z.pts));
+ const items=[];
+ const cs=vdata.crus&&vdata.crus[0];if(cs)cs.features.forEach(f=>{const ll=L.latLng(f.geometry.coordinates[1],f.geometry.coordinates[0]);const ca=CAT[f.properties.cat]||[f.properties.cat];items.push({ll,name:f.properties.name,what:ca[0]+' крестоносцев',ap:f.properties.prec!=='exact',d:c.distanceTo(ll),k:f.properties.prec==='exact'?1:2,site:f.properties.cat!=='battle'})});
+ const pl=vdata.pl&&vdata.pl[0];if(pl)pl.features.forEach(f=>{const ll=L.latLng(f.geometry.coordinates[1],f.geometry.coordinates[0]);const t=(f.properties.types||'').split(', ').filter(Boolean).map(x=>PT[x]||x).join(', ')||'античное место';items.push({ll,name:f.properties.name,what:t+(f.properties.from!=null?' ('+yr(f.properties.from)+' — '+yr(f.properties.to)+')':''),ap:f.properties.prec!=='precise',d:c.distanceTo(ll),k:f.properties.prec==='precise'?1:2,site:true})});
+ const near=items.filter(i=>i.d<=3000).sort((a,b)=>a.d-b.d).slice(0,8);whatItems=near;
+ let road=null;const rr=vdata.roman&&vdata.roman[0];if(rr)rr.features.forEach(f=>{const cc=f.geometry.coordinates;for(let i=1;i<cc.length;i++){const d=segDist(c,cc[i-1],cc[i]);if(!road||d<road.d)road={d,name:f.properties.name,cert:f.properties.certainty}}});
+ const inBuf=near.find(i=>i.site&&i.d<=st.buf.r*i.k);
+ let v,cls;if(zone){v='Внутри вашей запретной зоны «'+zone.name+'» — нельзя';cls='v-red'}else if(near[0]&&near[0].site&&near[0].d<=150*near[0].k){v='Прямо у древнего места — почти наверняка памятник, нельзя';cls='v-red'}else if(inBuf){v='В буфере осторожности — проверьте GovMap перед поиском';cls='v-or'}else{v='В древних слоях приложения рядом ничего нет. Это ещё не значит, что можно: мелкие руины («Kh.» на старой карте) отмечены только в GovMap — проверьте';cls='v-nu'}
+ $('whatBody').innerHTML=`<div class="mute">${c.lat.toFixed(5)}, ${c.lng.toFixed(5)} · ITM ${x}, ${y}</div><div class="verdict ${cls}">${esc(v)}</div>`+
+  (near.length?`<div class="lbl">Ближайшие древние места (до 3 км)</div><ul class="wl">${near.map((n,i)=>`<li><span>${esc(n.name)}<br><small>${esc(n.what)}${n.ap?' · координаты примерные':''}</small></span><b>${fmtD(n.d)} ${bearing(c,n.ll)}</b><button class="btn" data-wgo="${i}">↗</button></li>`).join('')}</ul>`:'<p class="mute">В радиусе 3 км древних мест в слоях нет.</p>')+
+  (road?`<div class="lbl">Ближайшая римская дорога</div><p style="margin:4px 0">${esc(road.name)} — ${fmtD(road.d)}${road.cert!=='certain'?' (маршрут предположительный)':''}</p>`:'')+
+  `<p class="mute" style="margin-top:8px">Смотрите и подписи на старой карте: «Kh.», «Tell», «Burj» рядом с точкой — признак памятника (словарик — в «Слоях»).</p>`;
+ $('whatGov').href=`https://www.govmap.gov.il/?c=${x},${y}&z=9&b=2&lay=246737`;
+}
+$('whatBody').onclick=e=>{const g=e.target.dataset.wgo;if(g!=null){const n=whatItems[g];close();map.setView(n.ll,Math.max(map.getZoom(),15))}};
+$('whatOld').onclick=()=>{setOv('p20');renderLayerLists();setOp(Math.max(st.op,70));close();toast('Включена карта мандата 1:20 000')};
+
 /* ---------- GovMap ---------- */
 let govB='6';
 function govUrl(){const c=map.getCenter();const [x,y]=toITM(c.lat,c.lng);const z=Math.max(1,Math.min(10,map.getZoom()-7));return `https://www.govmap.gov.il/?c=${x},${y}&z=${z}&b=${govB}&lay=246737`}
@@ -1061,9 +1127,9 @@ $('bGov').onclick=govOpen;
 $('govX').onclick=()=>{$('gov').hidden=true;$('govF').src='about:blank'};
 document.querySelectorAll('.seg').forEach(b=>b.onclick=()=>{govB=b.dataset.b;document.querySelectorAll('.seg').forEach(x=>x.classList.toggle('on',x===b));if(navigator.onLine)$('govF').src=govUrl()});
 /* ---------- UI ---------- */
-const sheets={bLayers:'sLayers',bMark:'sMark',bZone:'sZone',bDl:'sDl'};
+const sheets={bLayers:'sLayers',bWhat:'sWhat',bMark:'sMark',bZone:'sZone',bDl:'sDl'};
 function close(){document.querySelectorAll('.sheet').forEach(s=>s.classList.remove('open'))}
-for(const [b,s] of Object.entries(sheets))$(b).onclick=()=>{const was=$(s).classList.contains('open');close();if(!was){$(s).classList.add('open');if(s==='sDl'){est();stInfo()}if(s==='sLayers')govLink()}};
+for(const [b,s] of Object.entries(sheets))$(b).onclick=()=>{const was=$(s).classList.contains('open');close();if(!was){$(s).classList.add('open');if(s==='sDl'){est();stInfo()}if(s==='sLayers')govLink();if(s==='sWhat')whatHere()}};
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=close);
 function govLink(){const c=map.getCenter();const [x,y]=toITM(c.lat,c.lng);$('govLink').href=`https://www.govmap.gov.il/?c=${x},${y}&z=8&b=6&lay=246737`}
 function upChip(){const c=map.getCenter();const [x,y]=toITM(c.lat,c.lng);
