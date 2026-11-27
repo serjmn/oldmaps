@@ -983,7 +983,7 @@ addEventListener('online',upChip);addEventListener('offline',upChip);
 /* ---------- Boot ---------- */
 (async()=>{
  const s=await dGet('state');
- if(s){Object.assign(st,s.st||{});if(!st.v){st.v=2;st.base='hyb'}if(!BASES.some(b=>b.id===st.base))st.base='hyb';marks=s.marks||[];zones=s.zones||[];track=s.track||[];trackL.setLatLngs(track);if(s.view)map.setView([s.view[0],s.view[1]],s.view[2])}
+ if(s){Object.assign(st,s.st||{});if(!(s.st&&s.st.v)){st.v=2;st.base='hyb'}if(!BASES.some(b=>b.id===st.base))st.base='hyb';marks=s.marks||[];zones=s.zones||[];track=s.track||[];trackL.setLatLngs(track);if(s.view)map.setView([s.view[0],s.view[1]],s.view[2])}
  setBase(st.base);setOv(st.ov);if(ovL)ovL.setOpacity(st.op/100);
  renderLayerLists();$('opac2').value=st.op;$('opv').textContent=st.op+'%';drawMarks();drawZones();tInfo();upChip();govLink();
 })();
