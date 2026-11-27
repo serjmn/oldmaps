@@ -710,6 +710,10 @@ a{color:var(--acc)}
 .opbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(40px + env(safe-area-inset-bottom));z-index:520;width:min(340px,calc(100% - 140px));display:flex;align-items:center;gap:8px;background:rgba(20,35,29,.88);border-radius:22px;padding:6px 12px;box-shadow:0 2px 8px #0005}
 .opbar[hidden]{display:none}.opbar svg{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:2}.opbar input{flex:1;height:32px;margin:0;outline:none}.opbar input:focus-visible{outline:2px solid var(--acc)}
 .leaflet-control-attribution{font-size:10px;max-width:70vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.opbar span{font-size:13px;width:36px;text-align:right;font-variant-numeric:tabular-nums}
+.gov{position:fixed;inset:0;z-index:800;background:var(--bg);display:flex;flex-direction:column}.gov[hidden]{display:none}
+.govbar{display:flex;gap:6px;align-items:center;padding:calc(8px + env(safe-area-inset-top)) 10px 8px;background:var(--panel)}
+.seg{flex:1;min-height:40px;border-radius:10px;border:1px solid var(--line);background:#25392f;font-size:14px;cursor:pointer;padding:0 6px}.seg.on{background:var(--acc);color:#1b1b1b;border-color:var(--acc);font-weight:600}
+.gov iframe{flex:1;border:0;width:100%;background:#fff}.govoff{position:absolute;inset:70px 20px auto;text-align:center;background:var(--panel);padding:16px;border-radius:12px}
 .lbl{font-size:13px;color:var(--mute);margin-top:10px}
 </style>
 </head>
@@ -718,12 +722,21 @@ a{color:var(--acc)}
 <div class="cross" id="cross"></div>
 <div class="chip" id="chip">…</div>
 <div class="opbar" id="opbar"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg><input type="range" id="opac2" min="0" max="100" value="80" aria-label="Прозрачность старой карты"><span id="opv">80%</span></div>
+<div class="gov" id="gov" hidden>
+  <div class="govbar">
+    <button class="seg on" data-b="6">Карта 1935</button><button class="seg" data-b="2">Аэрофото</button><button class="seg" data-b="0">Улицы</button>
+    <button class="x" id="govX" aria-label="Закрыть">&times;</button>
+  </div>
+  <iframe id="govF" title="GovMap" referrerpolicy="no-referrer-when-downgrade"></iframe>
+  <div class="govoff" id="govOff" hidden>GovMap работает только при интернете.<br>Без сети пользуйтесь старыми картами в приложении.</div>
+</div>
 <div class="alert" id="alert">Вы внутри запретной зоны</div>
 <div class="fabs">
   <button class="fab" id="bLayers" aria-label="Слои"><svg viewBox="0 0 24 24"><path d="M12 3 2 8l10 5 10-5-10-5z"/><path d="m2 13 10 5 10-5"/></svg></button>
   <button class="fab" id="bGps" aria-label="Моё местоположение"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button>
   <button class="fab" id="bMark" aria-label="Метки и трек"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></button>
   <button class="fab" id="bZone" aria-label="Запретные зоны"><svg viewBox="0 0 24 24"><path d="M4 6l7-3 9 4-2 11-9 3-5-6z"/><path d="M8 9l8 6M16 9l-8 6"/></svg></button>
+  <button class="fab" id="bGov" aria-label="GovMap: исторические карты и памятники"><svg viewBox="0 0 24 24"><path d="M3 21h18M5 21V10M19 21V10M9 21v-7h6v7M2 10l10-6 10 6"/></svg></button>
   <button class="fab" id="bDl" aria-label="Офлайн"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg></button>
 </div>
 
@@ -845,7 +858,7 @@ const CachedLayer=L.TileLayer.extend({
 const map=L.map('map',{zoomControl:false,maxZoom:19,minZoom:7,attributionControl:true}).fitBounds(REGION);
 L.control.scale({imperial:false,position:'bottomleft'}).addTo(map);
 let baseL=null,ovL=null,lblL=[];
-const st={v:2,base:'hyb',ov:'p20',op:80};
+const st={v:3,base:'hyb',ov:'p20',op:80};
 function mk(o,isOv){if(o.plain)return L.tileLayer(o.url,{maxZoom:19,attribution:o.attr,zIndex:1});return new CachedLayer(o.url,{lid:o.id,maxZoom:19,maxNativeZoom:o.nz||o.max,attribution:o.attr,bounds:o.bounds?L.latLngBounds(o.bounds):undefined,opacity:isOv?st.op/100:1,zIndex:isOv?2:1})}
 function setBase(id){st.base=id;if(baseL)map.removeLayer(baseL);lblL.forEach(l=>map.removeLayer(l));lblL=[];const o=BASES.find(b=>b.id===id);baseL=o&&o.url?mk(o,false).addTo(map):null;
  if(o&&o.labels)lblL=o.labels.map((u,i)=>new CachedLayer(u,{lid:'lbl'+i,maxZoom:19,maxNativeZoom:19,zIndex:3}).addTo(map));save()}
@@ -968,12 +981,19 @@ async function stInfo(){try{const e=await navigator.storage.estimate();$('stInfo
 $('stClr').onclick=async()=>{if($('stClr').dataset.c!=='1'){$('stClr').dataset.c='1';$('stClr').textContent='Точно? Нажмите ещё раз';return}
  await idb('tiles','readwrite',s=>s.clear());$('stClr').dataset.c='';$('stClr').textContent='Очистить все карты';stInfo();toast('Карты удалены, метки и зоны сохранены')};
 
+/* ---------- GovMap ---------- */
+let govB='6';
+function govUrl(){const c=map.getCenter();const [x,y]=toITM(c.lat,c.lng);const z=Math.max(1,Math.min(10,map.getZoom()-7));return `https://www.govmap.gov.il/?c=${x},${y}&z=${z}&b=${govB}&lay=246737`}
+function govOpen(){close();$('gov').hidden=false;$('govOff').hidden=navigator.onLine;if(navigator.onLine)$('govF').src=govUrl()}
+$('bGov').onclick=govOpen;
+$('govX').onclick=()=>{$('gov').hidden=true;$('govF').src='about:blank'};
+document.querySelectorAll('.seg').forEach(b=>b.onclick=()=>{govB=b.dataset.b;document.querySelectorAll('.seg').forEach(x=>x.classList.toggle('on',x===b));if(navigator.onLine)$('govF').src=govUrl()});
 /* ---------- UI ---------- */
 const sheets={bLayers:'sLayers',bMark:'sMark',bZone:'sZone',bDl:'sDl'};
 function close(){document.querySelectorAll('.sheet').forEach(s=>s.classList.remove('open'))}
 for(const [b,s] of Object.entries(sheets))$(b).onclick=()=>{const was=$(s).classList.contains('open');close();if(!was){$(s).classList.add('open');if(s==='sDl'){est();stInfo()}if(s==='sLayers')govLink()}};
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=close);
-function govLink(){const c=map.getCenter();const [x,y]=toITM(c.lat,c.lng);$('govLink').href=`https://www.govmap.gov.il/?c=${x},${y}&z=9&lay=246737`}
+function govLink(){const c=map.getCenter();const [x,y]=toITM(c.lat,c.lng);$('govLink').href=`https://www.govmap.gov.il/?c=${x},${y}&z=8&b=6&lay=246737`}
 function upChip(){const c=map.getCenter();const [x,y]=toITM(c.lat,c.lng);
  $('chip').innerHTML=`<b>${c.lat.toFixed(5)}, ${c.lng.toFixed(5)}</b><br>ITM ${x}, ${y}`+(me?`<br>до вас ${Math.round(me.distanceTo(c))} м`:'')+(navigator.onLine?'':'<br><span class="off">Офлайн — показываю сохранённое</span>')}
 let tt;function toast(m){$('chip').innerHTML=esc(m);clearTimeout(tt);tt=setTimeout(upChip,2600)}
@@ -983,7 +1003,7 @@ addEventListener('online',upChip);addEventListener('offline',upChip);
 /* ---------- Boot ---------- */
 (async()=>{
  const s=await dGet('state');
- if(s){Object.assign(st,s.st||{});if(!(s.st&&s.st.v)){st.v=2;st.base='hyb'}if(!BASES.some(b=>b.id===st.base))st.base='hyb';marks=s.marks||[];zones=s.zones||[];track=s.track||[];trackL.setLatLngs(track);if(s.view)map.setView([s.view[0],s.view[1]],s.view[2])}
+ if(s){Object.assign(st,s.st||{});if(!(s.st&&s.st.v>=3)){st.v=3;st.base='hyb'}if(!BASES.some(b=>b.id===st.base))st.base='hyb';marks=s.marks||[];zones=s.zones||[];track=s.track||[];trackL.setLatLngs(track);if(s.view)map.setView([s.view[0],s.view[1]],s.view[2])}
  setBase(st.base);setOv(st.ov);if(ovL)ovL.setOpacity(st.op/100);
  renderLayerLists();$('opac2').value=st.op;$('opv').textContent=st.op+'%';drawMarks();drawZones();tInfo();upChip();govLink();
 })();
