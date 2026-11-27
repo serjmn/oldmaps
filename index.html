@@ -685,7 +685,7 @@ button,select,input{font:inherit;color:inherit}
 .cross{position:fixed;left:50%;top:50%;width:22px;height:22px;margin:-11px 0 0 -11px;z-index:450;pointer-events:none;opacity:.8}
 .cross:before,.cross:after{content:"";position:absolute;background:#111;box-shadow:0 0 0 1px #fff8}
 .cross:before{left:10px;top:0;width:2px;height:22px}.cross:after{top:10px;left:0;height:2px;width:22px}
-.alert{position:fixed;left:10px;right:10px;top:calc(70px + env(safe-area-inset-top));z-index:600;background:var(--red);color:#fff;border-radius:12px;padding:10px 14px;font-weight:600;display:none;text-align:center}
+.alert{position:fixed;left:10px;right:70px;top:calc(70px + env(safe-area-inset-top));z-index:600;background:var(--red);color:#fff;border-radius:12px;padding:10px 14px;font-weight:600;display:none;text-align:center}
 .sheet{position:fixed;left:0;right:0;bottom:0;z-index:700;background:var(--panel);border-radius:18px 18px 0 0;padding:14px 16px calc(16px + env(safe-area-inset-bottom));max-height:70vh;overflow:auto;transform:translateY(105%);transition:transform .22s ease;box-shadow:0 -4px 18px #0006}
 .sheet.open{transform:none}
 @media (prefers-reduced-motion:reduce){.sheet{transition:none}}
@@ -716,6 +716,14 @@ a{color:var(--acc)}
 .govwrap{position:relative;flex:1}.gov iframe{position:absolute;inset:0;border:0;width:100%;height:100%;background:#fff}
 .govx{position:absolute;left:50%;top:50%;width:34px;height:34px;margin:-17px 0 0 -17px;pointer-events:none}
 .govx:before,.govx:after{content:"";position:absolute;background:#e5484d;box-shadow:0 0 0 2px #fff}.govx:before{left:16px;top:0;width:3px;height:34px}.govx:after{top:16px;left:0;height:3px;width:34px}.govoff{position:absolute;inset:70px 20px auto;text-align:center;background:var(--panel);padding:16px;border-radius:12px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mute);margin:8px 0}.legend span{display:inline-flex;align-items:center;gap:6px}
+.lg{display:inline-block;width:26px;height:0;border-top:4px solid #b3261e}.lg.rr2{border-top:3px dashed #b3261e}.lg.cr{border-top:3px dashed #8e24aa}.lg.pl{width:12px;height:12px;border:2px solid #fff;border-radius:50%;background:#00897b}
+.cs{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;color:#fff;font:700 11px/1 system-ui;border:2px solid #fff;box-shadow:0 1px 3px #0008}
+.cs.ap{outline:2px dashed #fff;outline-offset:2px}
+.vlab{background:rgba(255,255,255,.9);border:0;box-shadow:0 1px 3px #0005;padding:1px 5px;font:600 11px/1.3 system-ui;color:#3a1010}.vlab:before{display:none}
+.lowz .vlab{display:none}
+.leaflet-popup-content{font:14px/1.4 system-ui;margin:10px 12px}.leaflet-popup-content b{font-size:15px}.pp small{color:#666}
+.alert.near{background:#e8890c}
 .lbl{font-size:13px;color:var(--mute);margin-top:10px}
 </style>
 </head>
@@ -756,6 +764,16 @@ a{color:var(--acc)}
   <div id="ovList"></div>
   <div class="lbl">Прозрачность исторической карты</div>
   <input type="range" id="opac" min="0" max="100" value="80" aria-label="Прозрачность">
+  <div class="lbl">Древние слои поверх карты (можно включить несколько)</div>
+  <div id="vecList"></div>
+  <div class="legend">
+    <span><i class="lg rr"></i>римская дорога</span><span><i class="lg rr2"></i>предположительная</span>
+    <span><i class="lg cr"></i>путь крестоносцев</span><span><b class="cs" style="background:#8a1c1c">З</b>замок</span>
+    <span><b class="cs" style="background:#c0392b">Б</b>башня</span><span><b class="cs" style="background:#6a1b9a">Г</b>город</span>
+    <span><b class="cs" style="background:#1565c0">Ц</b>церковь</span><span><b class="cs" style="background:#555">✕</b>битва/осада</span>
+    <span><i class="lg pl"></i>античное место</span>
+  </div>
+  <p class="mute">Нажмите на линию или значок — откроется карточка: что это, эпоха, источник. Пунктирное кольцо вокруг значка — координаты примерные.</p>
   <div class="row"><a class="btn" id="govLink" href="#" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;text-decoration:none">Проверить это место в GovMap (памятники)</a></div>
   <p class="mute">GovMap работает только онлайн: его условия не разрешают офлайн-копию. Слой 246737 — «אתרי עתיקות». Открывается по центру экрана (крестик).</p>
 </section>
@@ -780,6 +798,9 @@ a{color:var(--acc)}
   <p class="mute">Обведите места, где копать нельзя (памятники из GovMap, нацпарки, частные участки). Когда GPS включён и вы заходите в зону — телефон пищит (на Android ещё и вибрирует) и показывает предупреждение.</p>
   <div class="row" id="zIdle"><button class="btn pri" id="zStart">Нарисовать зону</button></div>
   <ul class="list" id="zList"></ul>
+  <div class="lbl">Буфер осторожности</div>
+  <label class="opt"><input type="checkbox" id="bufOn"><span>Предупреждать рядом с древними местами<small>Замки, города, башни крестоносцев и античные места (Pleiades). Для мест с примерными координатами радиус удваивается.</small></span></label>
+  <div class="row"><span class="mute">Радиус</span><select id="bufR" style="width:auto"><option value="100">100 м</option><option value="200">200 м</option><option value="300">300 м</option><option value="500">500 м</option></select></div>
 </section>
 
 <section class="sheet" id="sDl" aria-label="Офлайн">
@@ -860,7 +881,7 @@ const CachedLayer=L.TileLayer.extend({
 const map=L.map('map',{zoomControl:false,maxZoom:19,minZoom:7,attributionControl:true}).fitBounds(REGION);
 L.control.scale({imperial:false,position:'bottomleft'}).addTo(map);
 let baseL=null,ovL=null,lblL=[];
-const st={v:3,base:'hyb',ov:'p20',op:80};
+const st={vec:{roman:true,crus:true,pl:false},buf:{on:true,r:200},v:3,base:'hyb',ov:'p20',op:80};
 function mk(o,isOv){if(o.plain)return L.tileLayer(o.url,{maxZoom:19,attribution:o.attr,zIndex:1});return new CachedLayer(o.url,{lid:o.id,maxZoom:19,maxNativeZoom:o.nz||o.max,attribution:o.attr,bounds:o.bounds?L.latLngBounds(o.bounds):undefined,opacity:isOv?st.op/100:1,zIndex:isOv?2:1})}
 function setBase(id){st.base=id;if(baseL)map.removeLayer(baseL);lblL.forEach(l=>map.removeLayer(l));lblL=[];const o=BASES.find(b=>b.id===id);baseL=o&&o.url?mk(o,false).addTo(map):null;
  if(o&&o.labels)lblL=o.labels.map((u,i)=>new CachedLayer(u,{lid:'lbl'+i,maxZoom:19,maxNativeZoom:19,zIndex:3}).addTo(map));save()}
@@ -927,7 +948,12 @@ function onPos(p){
  if(rec&&acc<40){const l=track[track.length-1];if(!l||me.distanceTo(l)>4){track.push([+me.lat.toFixed(6),+me.lng.toFixed(6)]);trackL.setLatLngs(track);tInfo();save()}}
  const z=zones.find(z=>inPoly(me,z.pts));
  if(z&&!inZone){if(navigator.vibrate)navigator.vibrate([300,150,300]);beep()}
- inZone=!!z;$('alert').style.display=z?'block':'none';if(z)$('alert').textContent='Вы внутри запретной зоны: '+z.name;
+ inZone=!!z;
+ const n=(!z&&st.buf.on)?nearest(me):null;
+ if(n&&n.name!==nearName){if(navigator.vibrate)navigator.vibrate([200,100,200]);beep()}
+ nearName=n?n.name:null;
+ const al=$('alert');al.classList.toggle('near',!z&&!!n);al.style.display=(z||n)?'block':'none';
+ if(z)al.textContent='Вы внутри запретной зоны: '+z.name;else if(n)al.textContent=`Осторожно: рядом древнее место — ${n.name} (~${Math.round(n.d)} м)`;
  upChip();
 }
 function tInfo(){let d=0;for(let i=1;i<track.length;i++)d+=L.latLng(track[i]).distanceTo(track[i-1]);$('tInfo').textContent=track.length?`${(d/1000).toFixed(2)} км`:''}
@@ -983,6 +1009,50 @@ async function stInfo(){try{const e=await navigator.storage.estimate();$('stInfo
 $('stClr').onclick=async()=>{if($('stClr').dataset.c!=='1'){$('stClr').dataset.c='1';$('stClr').textContent='Точно? Нажмите ещё раз';return}
  await idb('tiles','readwrite',s=>s.clear());$('stClr').dataset.c='';$('stClr').textContent='Очистить все карты';stInfo();toast('Карты удалены, метки и зоны сохранены')};
 
+/* ---------- Ancient vector layers ---------- */
+const VEC=[
+ {id:'roman',name:'Римские дороги (Itiner-e)',note:'Около 150 г. н.э. Толстая — главная, тонкая — второстепенная, пунктир — предположительная',files:['data/roman_roads.geojson'],attr:'Itiner-e, CC BY 4.0'},
+ {id:'crus',name:'Крестоносцы: замки, города, башни, пути',note:'1099–1291. Королевство Иерусалимское',files:['data/crusader_sites.geojson','data/crusader_routes.geojson'],attr:'Crusader Atlas, CC BY 4.0'},
+ {id:'pl',name:'Античные места (Pleiades)',note:'Поселения, теллы, акведуки, церкви, кладбища',files:['data/ancient_places.geojson'],attr:'Pleiades, CC BY 3.0'}
+];
+const CAT={capital:['Столица','#6a1b9a','Г'],urban:['Город','#6a1b9a','Г'],major_castle:['Замок','#8a1c1c','З'],tower:['Башня, укрепление','#c0392b','Б'],church:['Церковь','#1565c0','Ц'],battle:['Битва','#555','✕'],siege:['Осада','#555','✕']};
+const PT={settlement:'поселение','archaeological-site':'археологический памятник',aqueduct:'акведук',tell:'телль',cemetery:'кладбище',church:'церковь','church-2':'церковь',cave:'пещера',sanctuary:'святилище',station:'дорожная станция',findspot:'место находки',bath:'баня',spring:'источник','city-gate':'городские ворота',architecturalcomplex:'архитектурный комплекс'};
+const yr=y=>y==null?'?':y<0?(-y)+' до н.э.':y+' н.э.';
+const vdata={},vlay={};let sites=[];
+async function loadJSON(u){try{const r=await fetch(u,{cache:'no-cache'});if(!r.ok)throw 0;const j=await r.json();dPut('vec:'+u,j);return j}catch(e){return await dGet('vec:'+u)}}
+function popRoad(p){return `<div class="pp"><b>${esc(p.name)}</b><br>Римская дорога: ${p.type==='main'?'главная':'второстепенная'}<br>Достоверность: ${({certain:'точно известна',conjectured:'предположительно',hypothetical:'гипотеза'})[p.certainty]||esc(p.certainty)}${p.period?'<br>Построена/ремонт: '+esc(p.period):''}<br><small>Источник: ${esc(p.biblio||'')} · Itiner-e</small></div>`}
+function popCrus(p){const c=CAT[p.cat]||[p.cat];return `<div class="pp"><b>${esc(p.name)}</b>${p.alt?'<br><small>'+esc(p.alt)+'</small>':''}<br>${esc(c[0])} · крестоносцы, 1099–1291${p.lordship?'<br>'+esc(p.lordship):''}<br>${p.prec==='exact'?'Координаты точные':'<b style="font-size:14px">Координаты примерные</b>'}${p.desc?'<p style="margin:6px 0 0">'+esc(p.desc)+'</p>':''}<small>Crusader Atlas (англ.)</small></div>`}
+function popRoute(p){return `<div class="pp"><b>${esc(p.name)}</b><br>Путь крестоносцев (${p.role==='pilgrim'?'паломнический':'караванный'})<br><small>${esc(p.note||'')}</small>${p.summary?'<p style="margin:6px 0 0">'+esc(p.summary)+'</p>':''}</div>`}
+function popPl(p){const t=(p.types||'').split(', ').filter(Boolean).map(x=>PT[x]||x).join(', ');return `<div class="pp"><b>${esc(p.name)}</b><br>${esc(t||'античное место')}${p.from!=null||p.to!=null?'<br>Период: '+esc(yr(p.from))+' — '+esc(yr(p.to)):''}<br>${p.prec==='precise'?'Координаты точные':'<b style="font-size:14px">Координаты примерные</b>'}${p.desc?'<p style="margin:6px 0 0">'+esc(p.desc)+'</p>':''}<a href="${esc(p.url)}" target="_blank" rel="noopener">Pleiades →</a></div>`}
+function buildVec(id){
+ const g=L.layerGroup();const d=vdata[id];if(!d)return g;
+ if(id==='roman'){const fc=d[0];
+  L.geoJSON(fc,{interactive:false,style:f=>({color:'#fff',weight:(f.properties.type==='main'?5:3)+4,opacity:.55,lineCap:'round'})}).addTo(g);
+  L.geoJSON(fc,{style:f=>({color:'#b3261e',weight:f.properties.type==='main'?5:3,opacity:.95,lineCap:'round',dashArray:f.properties.certainty==='certain'?null:f.properties.certainty==='conjectured'?'10 8':'2 7'}),onEachFeature:(f,l)=>l.bindPopup(popRoad(f.properties))}).addTo(g)}
+ if(id==='crus'){const [si,ro]=d;
+  if(ro)L.geoJSON(ro,{style:{color:'#8e24aa',weight:3,opacity:.9,dashArray:'6 8'},onEachFeature:(f,l)=>l.bindPopup(popRoute(f.properties))}).addTo(g);
+  if(si)L.geoJSON(si,{pointToLayer:(f,ll)=>{const c=CAT[f.properties.cat]||['','#555','•'];return L.marker(ll,{icon:L.divIcon({className:'',html:`<b class="cs${f.properties.prec==='exact'?'':' ap'}" style="background:${c[1]}">${c[2]}</b>`,iconSize:[24,24],iconAnchor:[12,12]})})},onEachFeature:(f,l)=>{l.bindPopup(popCrus(f.properties));l.bindTooltip(f.properties.name,{permanent:true,direction:'right',offset:[10,0],className:'vlab'})}}).addTo(g)}
+ if(id==='pl'){L.geoJSON(d[0],{pointToLayer:(f,ll)=>L.circleMarker(ll,{radius:6,color:'#fff',weight:2,fillColor:'#00897b',fillOpacity:1,dashArray:f.properties.prec==='precise'?null:'3 3'}),onEachFeature:(f,l)=>l.bindPopup(popPl(f.properties))}).addTo(g)}
+ return g}
+function setVec(id,on){st.vec[id]=on;if(vlay[id]){map.removeLayer(vlay[id]);delete vlay[id]}if(on&&vdata[id])vlay[id]=buildVec(id).addTo(map);save()}
+function renderVecList(){$('vecList').innerHTML=VEC.map(v=>`<label class="opt"><input type="checkbox" value="${v.id}" ${st.vec[v.id]?'checked':''}><span>${esc(v.name)}<small>${esc(v.note)} · ${esc(v.attr)}</small></span></label>`).join('')}
+$('vecList').addEventListener('change',e=>setVec(e.target.value,e.target.checked));
+function zoomCls(){map.getContainer().classList.toggle('lowz',map.getZoom()<12)}
+map.on('zoomend',zoomCls);
+async function loadVec(){
+ for(const v of VEC){vdata[v.id]=await Promise.all(v.files.map(loadJSON));if(st.vec[v.id])setVec(v.id,true)}
+ sites=[];
+ const cs=vdata.crus&&vdata.crus[0];if(cs)cs.features.forEach(f=>{if(f.properties.cat!=='battle')sites.push({ll:L.latLng(f.geometry.coordinates[1],f.geometry.coordinates[0]),name:f.properties.name,k:f.properties.prec==='exact'?1:2})});
+ const pl=vdata.pl&&vdata.pl[0];if(pl)pl.features.forEach(f=>sites.push({ll:L.latLng(f.geometry.coordinates[1],f.geometry.coordinates[0]),name:f.properties.name,k:f.properties.prec==='precise'?1:2}));
+ drawBuf();
+}
+/* ---------- Caution buffer ---------- */
+const bufG=L.layerGroup().addTo(map);let nearName=null;
+function drawBuf(){bufG.clearLayers();if(!st.buf.on)return;sites.forEach(s=>L.circle(s.ll,{radius:st.buf.r*s.k,color:'#e8890c',weight:1,dashArray:'4 5',fill:true,fillOpacity:.06,interactive:false}).addTo(bufG))}
+function nearest(p){let best=null;for(const s of sites){const d=p.distanceTo(s.ll);if(d<=st.buf.r*s.k&&(!best||d<best.d))best={d,name:s.name}}return best}
+$('bufOn').onchange=e=>{st.buf.on=e.target.checked;drawBuf();save()};
+$('bufR').onchange=e=>{st.buf.r=+e.target.value;drawBuf();save()};
+
 /* ---------- GovMap ---------- */
 let govB='6';
 function govUrl(){const c=map.getCenter();const [x,y]=toITM(c.lat,c.lng);const z=Math.max(1,Math.min(10,map.getZoom()-7));return `https://www.govmap.gov.il/?c=${x},${y}&z=${z}&b=${govB}&lay=246737`}
@@ -1007,6 +1077,7 @@ addEventListener('online',upChip);addEventListener('offline',upChip);
  const s=await dGet('state');
  if(s){Object.assign(st,s.st||{});if(!(s.st&&s.st.v>=3)){st.v=3;st.base='hyb'}if(!BASES.some(b=>b.id===st.base))st.base='hyb';marks=s.marks||[];zones=s.zones||[];track=s.track||[];trackL.setLatLngs(track);if(s.view)map.setView([s.view[0],s.view[1]],s.view[2])}
  setBase(st.base);setOv(st.ov);if(ovL)ovL.setOpacity(st.op/100);
+ st.vec=Object.assign({roman:true,crus:true,pl:false},st.vec||{});st.buf=Object.assign({on:true,r:200},st.buf||{});$('bufOn').checked=st.buf.on;$('bufR').value=st.buf.r;renderVecList();zoomCls();loadVec();
  renderLayerLists();$('opac2').value=st.op;$('opv').textContent=st.op+'%';drawMarks();drawZones();tInfo();upChip();govLink();
 })();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});

@@ -18,3 +18,9 @@
 
 Источники тайлов: Palestine Open Maps (Survey of Palestine 1940-х, PEF 1870-х, RAF 1940-х),
 DARE (Univ. of Gothenburg), OpenStreetMap, Esri World Imagery.
+
+Данные древних слоёв (папка data/, работают офлайн):
+  roman_roads.geojson     — римские дороги, Itiner-e (itiner-e.org), CC BY 4.0
+  crusader_sites.geojson  — замки/города/башни крестоносцев, Crusader Atlas, CC BY 4.0
+  crusader_routes.geojson — пути крестоносцев, Crusader Atlas, CC BY 4.0
+  ancient_places.geojson  — античные места, Pleiades (pleiades.stoa.org), CC BY 3.0

@@ -1,4 +1,4 @@
-const C='oldmaps-v8';const F=['./','./index.html','./manifest.webmanifest','./icon.svg'];
+const C='oldmaps-v9';const F=['./','./index.html','./manifest.webmanifest','./icon.svg','./data/roman_roads.geojson','./data/crusader_sites.geojson','./data/crusader_routes.geojson','./data/ancient_places.geojson'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(F)));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))));self.clients.claim()});
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(u.origin!==location.origin)return;
