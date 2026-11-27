@@ -809,9 +809,15 @@ const dPut=(k,v)=>idb('data','readwrite',s=>s.put(v,k)).catch(()=>{});
 
 /* ---------- Layers ---------- */
 const POM='https://palopenmaps.org/tiles/';
+const ESRI='https://server.arcgisonline.com/ArcGIS/rest/services/';
+const LBL=[ESRI+'Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}',ESRI+'Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}'];
 const BASES=[
- {id:'osm',name:'OpenStreetMap',note:'Современная карта, только при интернете',plain:1,url:'https://tile.openstreetmap.org/{z}/{x}/{y}.png',max:19,attr:'© OpenStreetMap'},
- {id:'esri',name:'Спутник (Esri)',note:'Современные снимки, запоминаются при просмотре',url:'https://server.arcgisonline.com/arcgis/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',max:19,attr:'© Esri'},
+ {id:'hyb',name:'Гибрид: спутник + дороги и названия',note:'Как спутник в Google Maps. Подписи остаются поверх старой карты',url:ESRI+'World_Imagery/MapServer/tile/{z}/{y}/{x}',max:19,labels:LBL,attr:'© Esri'},
+ {id:'esri',name:'Спутник без подписей',note:'Чистые снимки',url:ESRI+'World_Imagery/MapServer/tile/{z}/{y}/{x}',max:19,attr:'© Esri'},
+ {id:'street',name:'Карта улиц',note:'Как обычная карта Google: дороги, города, номера трасс',url:ESRI+'World_Street_Map/MapServer/tile/{z}/{y}/{x}',max:19,attr:'© Esri'},
+ {id:'voy',name:'Светлая карта (Carto)',note:'Спокойные цвета — старые карты на ней читаются лучше всего',url:'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',max:19,attr:'© OpenStreetMap © CARTO'},
+ {id:'topo',name:'Рельеф',note:'Горы, вади и высоты',url:ESRI+'World_Topo_Map/MapServer/tile/{z}/{y}/{x}',max:19,attr:'© Esri'},
+ {id:'osm',name:'OpenStreetMap',note:'Только при интернете',url:'https://tile.openstreetmap.org/{z}/{x}/{y}.png',max:19,plain:1,attr:'© OpenStreetMap'},
  {id:'none',name:'Без подложки',note:'Только историческая карта'}
 ];
 const OVS=[
@@ -838,10 +844,11 @@ const CachedLayer=L.TileLayer.extend({
 });
 const map=L.map('map',{zoomControl:false,maxZoom:19,minZoom:7,attributionControl:true}).fitBounds(REGION);
 L.control.scale({imperial:false,position:'bottomleft'}).addTo(map);
-let baseL=null,ovL=null;
-const st={base:'esri',ov:'p20',op:80};
+let baseL=null,ovL=null,lblL=[];
+const st={v:2,base:'hyb',ov:'p20',op:80};
 function mk(o,isOv){if(o.plain)return L.tileLayer(o.url,{maxZoom:19,attribution:o.attr,zIndex:1});return new CachedLayer(o.url,{lid:o.id,maxZoom:19,maxNativeZoom:o.nz||o.max,attribution:o.attr,bounds:o.bounds?L.latLngBounds(o.bounds):undefined,opacity:isOv?st.op/100:1,zIndex:isOv?2:1})}
-function setBase(id){st.base=id;if(baseL)map.removeLayer(baseL);const o=BASES.find(b=>b.id===id);baseL=o&&o.url?mk(o,false).addTo(map):null;save()}
+function setBase(id){st.base=id;if(baseL)map.removeLayer(baseL);lblL.forEach(l=>map.removeLayer(l));lblL=[];const o=BASES.find(b=>b.id===id);baseL=o&&o.url?mk(o,false).addTo(map):null;
+ if(o&&o.labels)lblL=o.labels.map((u,i)=>new CachedLayer(u,{lid:'lbl'+i,maxZoom:19,maxNativeZoom:19,zIndex:3}).addTo(map));save()}
 function setOv(id){st.ov=id;if(ovL)map.removeLayer(ovL);const o=OVS.find(b=>b.id===id);ovL=o&&o.url?mk(o,true).addTo(map):null;$('opbar').hidden=!ovL;save()}
 function renderLayerLists(){
  $('baseList').innerHTML=BASES.map(b=>`<label class="opt"><input type="radio" name="base" value="${b.id}" ${st.base===b.id?'checked':''}><span>${esc(b.name)}<small>${esc(b.note)}</small></span></label>`).join('');
@@ -976,7 +983,7 @@ addEventListener('online',upChip);addEventListener('offline',upChip);
 /* ---------- Boot ---------- */
 (async()=>{
  const s=await dGet('state');
- if(s){Object.assign(st,s.st||{});marks=s.marks||[];zones=s.zones||[];track=s.track||[];trackL.setLatLngs(track);if(s.view)map.setView([s.view[0],s.view[1]],s.view[2])}
+ if(s){Object.assign(st,s.st||{});if(!st.v){st.v=2;st.base='hyb'}if(!BASES.some(b=>b.id===st.base))st.base='hyb';marks=s.marks||[];zones=s.zones||[];track=s.track||[];trackL.setLatLngs(track);if(s.view)map.setView([s.view[0],s.view[1]],s.view[2])}
  setBase(st.base);setOv(st.ov);if(ovL)ovL.setOpacity(st.op/100);
  renderLayerLists();$('opac2').value=st.op;$('opv').textContent=st.op+'%';drawMarks();drawZones();tInfo();upChip();govLink();
 })();
