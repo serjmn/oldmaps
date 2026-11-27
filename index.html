@@ -707,6 +707,9 @@ input[type=range]{width:100%;accent-color:var(--acc)}
 .list li span{flex:1}.list li button{min-height:36px}
 a{color:var(--acc)}
 .drawbar{position:fixed;left:10px;right:10px;bottom:calc(30px + env(safe-area-inset-bottom));z-index:650;background:var(--panel);border-radius:14px;padding:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;box-shadow:0 2px 12px #0007}.drawbar[hidden]{display:none}.drawbar span{flex:1 1 100%;font-size:14px}
+.opbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(40px + env(safe-area-inset-bottom));z-index:520;width:min(340px,calc(100% - 140px));display:flex;align-items:center;gap:8px;background:rgba(20,35,29,.88);border-radius:22px;padding:6px 12px;box-shadow:0 2px 8px #0005}
+.opbar[hidden]{display:none}.opbar svg{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:2}.opbar input{flex:1;height:32px;margin:0;outline:none}.opbar input:focus-visible{outline:2px solid var(--acc)}
+.leaflet-control-attribution{font-size:10px;max-width:70vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.opbar span{font-size:13px;width:36px;text-align:right;font-variant-numeric:tabular-nums}
 .lbl{font-size:13px;color:var(--mute);margin-top:10px}
 </style>
 </head>
@@ -714,6 +717,7 @@ a{color:var(--acc)}
 <div id="map"></div>
 <div class="cross" id="cross"></div>
 <div class="chip" id="chip">…</div>
+<div class="opbar" id="opbar"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg><input type="range" id="opac2" min="0" max="100" value="80" aria-label="Прозрачность старой карты"><span id="opv">80%</span></div>
 <div class="alert" id="alert">Вы внутри запретной зоны</div>
 <div class="fabs">
   <button class="fab" id="bLayers" aria-label="Слои"><svg viewBox="0 0 24 24"><path d="M12 3 2 8l10 5 10-5-10-5z"/><path d="m2 13 10 5 10-5"/></svg></button>
@@ -838,7 +842,7 @@ let baseL=null,ovL=null;
 const st={base:'esri',ov:'p20',op:80};
 function mk(o,isOv){if(o.plain)return L.tileLayer(o.url,{maxZoom:19,attribution:o.attr,zIndex:1});return new CachedLayer(o.url,{lid:o.id,maxZoom:19,maxNativeZoom:o.nz||o.max,attribution:o.attr,bounds:o.bounds?L.latLngBounds(o.bounds):undefined,opacity:isOv?st.op/100:1,zIndex:isOv?2:1})}
 function setBase(id){st.base=id;if(baseL)map.removeLayer(baseL);const o=BASES.find(b=>b.id===id);baseL=o&&o.url?mk(o,false).addTo(map):null;save()}
-function setOv(id){st.ov=id;if(ovL)map.removeLayer(ovL);const o=OVS.find(b=>b.id===id);ovL=o&&o.url?mk(o,true).addTo(map):null;save()}
+function setOv(id){st.ov=id;if(ovL)map.removeLayer(ovL);const o=OVS.find(b=>b.id===id);ovL=o&&o.url?mk(o,true).addTo(map):null;$('opbar').hidden=!ovL;save()}
 function renderLayerLists(){
  $('baseList').innerHTML=BASES.map(b=>`<label class="opt"><input type="radio" name="base" value="${b.id}" ${st.base===b.id?'checked':''}><span>${esc(b.name)}<small>${esc(b.note)}</small></span></label>`).join('');
  $('ovList').innerHTML=OVS.map(b=>`<label class="opt"><input type="radio" name="ov" value="${b.id}" ${st.ov===b.id?'checked':''}><span>${esc(b.name)}${b.note?`<small>${esc(b.note)}</small>`:''}</span></label>`).join('');
@@ -846,7 +850,9 @@ function renderLayerLists(){
 }
 $('baseList').addEventListener('change',e=>setBase(e.target.value));
 $('ovList').addEventListener('change',e=>setOv(e.target.value));
-$('opac').addEventListener('input',e=>{st.op=+e.target.value;if(ovL)ovL.setOpacity(st.op/100);save()});
+function setOp(v){st.op=v;$('opac').value=v;$('opac2').value=v;$('opv').textContent=v+'%';if(ovL)ovL.setOpacity(v/100);save()}
+$('opac').addEventListener('input',e=>setOp(+e.target.value));$('opac2').addEventListener('input',e=>setOp(+e.target.value));
+L.DomEvent.disableClickPropagation($('opbar'));L.DomEvent.disableScrollPropagation($('opbar'));
 
 /* ---------- State: marks, zones, track ---------- */
 let marks=[],zones=[],track=[];
@@ -972,7 +978,7 @@ addEventListener('online',upChip);addEventListener('offline',upChip);
  const s=await dGet('state');
  if(s){Object.assign(st,s.st||{});marks=s.marks||[];zones=s.zones||[];track=s.track||[];trackL.setLatLngs(track);if(s.view)map.setView([s.view[0],s.view[1]],s.view[2])}
  setBase(st.base);setOv(st.ov);if(ovL)ovL.setOpacity(st.op/100);
- renderLayerLists();drawMarks();drawZones();tInfo();upChip();govLink();
+ renderLayerLists();$('opac2').value=st.op;$('opv').textContent=st.op+'%';drawMarks();drawZones();tInfo();upChip();govLink();
 })();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
